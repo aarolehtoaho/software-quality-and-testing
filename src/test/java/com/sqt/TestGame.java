@@ -163,4 +163,66 @@ public class TestGame {
             game.startGame();
         }
     }
+
+    @Test
+    void testInvalidDiceSelections() {
+        // TODO: Test values 0, 6, -1, duplicates, text, and mixed valid/invalid input.
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testInvalidScoringCategory() {
+        // TODO: Test values 0, 14, text, empty input, and repeated valid categories.
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testInitialState() {
+        // TODO: Verify game state values after Game constructor
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testTurns() {
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testFull13RoundGame() {
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testInstantExit() {
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testUnfinishedOneRoundGame() {
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testInvalidMenuChoices() {
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testRerollSelectionCounts() {
+        // TODO: Test selections containing 0 through 5 dice and the resulting reroll counts.
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testTurnAndRoundConsistency() {
+        // TODO: Verify no player exceeds the round count and filled categories correspond to turns.
+        assert false : "Not implemented yet";
+    }
+
+    @Test
+    void testInputStressAndReliability() {
+        assert false : "Not implemented yet";
+    }
+
+    
 }
