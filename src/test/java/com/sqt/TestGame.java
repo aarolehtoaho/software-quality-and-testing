@@ -17,10 +17,18 @@ public class TestGame {
         The sequence of dice to reroll is 0, 1, and 1,2,3,4,5.
         The game should start with 2 rerolls available and end with 0 rerolls available.
         */
+        AtomicReference<Game> gameReference = new AtomicReference<>();
+
         ArrayList<Set<Integer>> dicesToReroll = new ArrayList<>();
         dicesToReroll.add(Set.of());
         dicesToReroll.add(Set.of(1));
         dicesToReroll.add(Set.of(1, 2, 3, 4, 5));
+
+        ArrayList<Integer> expectedRerollCounts = new ArrayList<>();
+        expectedRerollCounts.add(2);
+        expectedRerollCounts.add(2);
+        expectedRerollCounts.add(1);
+        expectedRerollCounts.add(0);
 
         PlayerInput playerInput = new PlayerInput(null) {
             private final static int EXIT_GAME = 0;
@@ -28,12 +36,17 @@ public class TestGame {
 
             @Override
             public Set<Integer> getDiceToReroll() {
-                System.out.println("Getting dice to reroll: " + dicesToReroll.get(0));
-                return dicesToReroll.remove(0);
+                Set<Integer> selectedDice = dicesToReroll.remove(0);
+                System.out.println("Rerolling dice: " + selectedDice);
+
+                return selectedDice;
             }
 
             @Override
             public int getMenuChoice() {
+                int expectedCount = expectedRerollCounts.remove(0);
+                assertEquals(expectedCount, gameReference.get().getAvailableRerolls());
+
                 if (dicesToReroll.isEmpty()) {
                     return EXIT_GAME;
                 }
@@ -45,12 +58,14 @@ public class TestGame {
         player[0] = new Player(1);
 
         Game game = new Game(System.nanoTime(), playerInput, player);
-        assert game.getAvailableRerolls() == 2;
+        gameReference.set(game);
+        assertEquals(2, game.getAvailableRerolls());
 
         System.out.println("Starting reroll count test...");
         game.startGame();
 
-        assert game.getAvailableRerolls() == 0;        
+        assertEquals(0, game.getAvailableRerolls());
+        assertEquals(0, expectedRerollCounts.size());
     }
 
     @Test
