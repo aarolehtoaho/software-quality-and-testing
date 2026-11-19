@@ -2,6 +2,7 @@ package com.sqt;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Scanner;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -61,8 +62,17 @@ public class TestPlayerInput {
 
     @Test
     void testGetDiceToReroll() {
-        // TODO: Feed Scanner input for cancellation, one die, and all five dice.
-        assert false : "Not implemented yet";
+        ArrayList<String> testInputs = new ArrayList<>();
+        testInputs.add("");
+        testInputs.add("1");
+        testInputs.add("1 2 3 4 5");
+        for (String input : testInputs) {
+            Scanner testScanner = new Scanner(input + "\n");
+            PlayerInput playerInput = new PlayerInput(testScanner);
+            Set<Integer> result = playerInput.getDiceToReroll();
+            Set<Integer> expected = PlayerInput.parseRerollSelection(input);
+            assert result.equals(expected) : "Expected: " + expected + ", but got: " + result + " for input: " + input;
+        }
     }
 
     @Test
