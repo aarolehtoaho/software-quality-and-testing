@@ -1,5 +1,7 @@
 package com.sqt;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 public class TestScoreSheet {
@@ -48,9 +50,25 @@ public class TestScoreSheet {
     }
 
     @Test
-    void testCategoryCanOnlyBeUsedOnce() {
-        // TODO: Score a category once, verify -1 on the second score attempt and unchanged total score.
-        assert false : "Not implemented yet";
+    void testDuplicateScoringCategory() {
+        ScoreSheet scoreSheet = new ScoreSheet();
+
+        Die[] dice = new Die[5];
+        for (int i = 0; i < dice.length; i++) {
+            dice[i] = new Die();
+            dice[i].setValue(1);
+        }
+
+        int firstScore = scoreSheet.score(ScoreSheet.Category.ONES, dice);
+        assertEquals(5, firstScore);
+        assertTrue(scoreSheet.isCategoryUsed(ScoreSheet.Category.ONES));
+
+        int scoreBeforeDuplicateAttempt = scoreSheet.getCurrentScore();
+        int duplicateResult = scoreSheet.score(ScoreSheet.Category.ONES, dice);
+
+        assertEquals(-1, duplicateResult);
+        assertEquals(scoreBeforeDuplicateAttempt, scoreSheet.getCurrentScore(),
+                "A duplicate category must not change the total score.");
     }
 
     @Test

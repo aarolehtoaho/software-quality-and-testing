@@ -1,5 +1,6 @@
 package com.sqt;
 import java.util.ArrayList;
+import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -211,8 +212,24 @@ public class TestGame {
 
     @Test
     void testInvalidScoringCategory() {
-        // TODO: Test values 0, 14, text, empty input, and repeated valid categories.
-        assert false : "Not implemented yet";
+        ArrayList<String> invalidCategories = new ArrayList<>();
+        invalidCategories.add("0");
+        invalidCategories.add("14");
+        invalidCategories.add("text");
+        invalidCategories.add("");
+
+        String chooseScoring = "3\n";
+        String cancelScoring = "\n";
+        String exitGame = "0\n";
+
+        Scanner testScanner = new Scanner(chooseScoring + String.join("\n", invalidCategories) + cancelScoring + exitGame);
+        PlayerInput playerInput = new PlayerInput(testScanner);
+
+        Player[] players = { new Player(1) };
+        Game game = new Game(System.nanoTime(), playerInput, players);
+
+        game.startGame();
+        assertEquals(0, players[0].getScoreSheet().getCurrentScore(), "Player should not have scored any points.");
     }
 
     @Test
