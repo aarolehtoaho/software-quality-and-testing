@@ -9,7 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 public class TestGame {
-    
+    private final static int EXIT_GAME = 0;
+    private final static int REROLL = 1;
+
     @Test
     void testRerollCount() {
         /*
@@ -31,9 +33,6 @@ public class TestGame {
         expectedRerollCounts.add(0);
 
         PlayerInput playerInput = new PlayerInput(null) {
-            private final static int EXIT_GAME = 0;
-            private final static int REROLL = 1;
-
             @Override
             public Set<Integer> getDiceToReroll() {
                 Set<Integer> selectedDice = dicesToReroll.remove(0);
@@ -85,9 +84,6 @@ public class TestGame {
         diceSelections.add(Set.of(1, 2, 3, 4, 5));
 
         PlayerInput playerInput = new PlayerInput(null) {
-            private static final int REROLL = 1;
-            private static final int EXIT_GAME = 0;
-
             @Override
             public int getMenuChoice() {
                 int attempt = menuChoiceIndex.getAndIncrement();
@@ -166,8 +162,51 @@ public class TestGame {
 
     @Test
     void testInvalidDiceSelections() {
-        // TODO: Test values 0, 6, -1, duplicates, text, and mixed valid/invalid input.
-        assert false : "Not implemented yet";
+        ArrayList<Set<Integer>> invalidSelections = new ArrayList<>();
+        invalidSelections.add(Set.of(0));
+        invalidSelections.add(Set.of(6));
+        invalidSelections.add(Set.of(-1));
+        invalidSelections.add(Set.of(1, 2, 3, 4, 5, 6));
+        invalidSelections.add(Set.of(1, 2, -1));
+
+        AtomicReference<Game> gameReference = new AtomicReference<>();
+
+        PlayerInput playerInput = new PlayerInput(null) {
+            Die[] lastDiceState = null;
+
+            @Override
+            public Set<Integer> getDiceToReroll() {
+                Set<Integer> selection = invalidSelections.remove(0);
+                System.out.println("Testing invalid selection: " + selection);
+                return selection;
+            }
+
+            @Override
+            public int getMenuChoice() {
+                Game game = gameReference.get();
+                if (lastDiceState == null) {
+                    lastDiceState = game.getDice();
+                } else {
+                    Die[] currentDiceState = game.getDice();
+                    for (int i = 0; i < lastDiceState.length; i++) {
+                        assertEquals(lastDiceState[i].getValue(), currentDiceState[i].getValue(),
+                                "Dice value changed after invalid selection: " + lastDiceState[i].getValue() + " != " + currentDiceState[i].getValue());
+                    }
+                }
+                if (!invalidSelections.isEmpty()) {
+                    return REROLL;
+                }
+                return EXIT_GAME;
+            }
+        };
+
+        Player[] players = { new Player(1) };
+        Game game = new Game(System.nanoTime(), playerInput, players);
+        gameReference.set(game);
+
+        assertEquals(2, game.getAvailableRerolls());
+        game.startGame();
+        assertEquals(2, game.getAvailableRerolls());
     }
 
     @Test
