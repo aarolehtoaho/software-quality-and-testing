@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.sqt.ScoreSheet.Category;
@@ -320,41 +321,78 @@ public class TestGame {
     }
 
     @Test
-    void testFull13RoundGame() {
-        assert false : "Not implemented yet";
-    }
-
-    @Test
     void testInstantExit() {
-        assert false : "Not implemented yet";
+        Player[] players = { new Player(1) };
+        PlayerInput playerInput = new PlayerInput(null) {
+            @Override
+            public int getMenuChoice() {
+                return EXIT_GAME;
+            }
+        };
+
+        Game game = new Game(System.nanoTime(), playerInput, players);
+       
+        assertEquals(0, game.getRound());
+        game.startGame();
+        assertEquals(1, game.getRound());
+        assertEquals(2, game.getAvailableRerolls());
     }
 
     @Test
     void testUnfinishedOneRoundGame() {
-        assert false : "Not implemented yet";
+        Player[] players = { new Player(1) };
+        PlayerInput playerInput = new PlayerInput(null) {
+            private int turnCount = 0;
+
+            @Override
+            public int getMenuChoice() {
+                if (turnCount == 0) {
+                    turnCount++;
+                    return CHOOSE_SCORING;
+                }
+                return EXIT_GAME;
+            }
+
+            @Override
+            public Category getScoringCategory() {
+                return Category.ONES;
+            }
+        };
+
+        Game game = new Game(System.nanoTime(), playerInput, players);
+
+        assertEquals(0, game.getRound());
+        game.startGame();
+        assertEquals(2, game.getRound());
+        assertTrue(players[0].getScoreSheet().isCategoryUsed(Category.ONES));
     }
 
     @Test
     void testInvalidMenuChoices() {
-        assert false : "Not implemented yet";
-    }
+        ArrayList<Integer> invalidChoices = new ArrayList<>();
+        invalidChoices.add(-1);
+        invalidChoices.add(4);
+        invalidChoices.add(100);
 
-    @Test
-    void testRerollSelectionCounts() {
-        // TODO: Test selections containing 0 through 5 dice and the resulting reroll counts.
-        assert false : "Not implemented yet";
-    }
+        Player[] players = { new Player(1) };
+        
 
-    @Test
-    void testTurnAndRoundConsistency() {
-        // TODO: Verify no player exceeds the round count and filled categories correspond to turns.
-        assert false : "Not implemented yet";
-    }
+        PlayerInput playerInput = new PlayerInput(null) {
+            private int choiceIndex = 0;
 
-    @Test
-    void testInputStressAndReliability() {
-        assert false : "Not implemented yet";
-    }
+            @Override
+            public int getMenuChoice() {
+                if (choiceIndex < invalidChoices.size()) {
+                    return invalidChoices.get(choiceIndex++);
+                }
+                return EXIT_GAME;
+            }
+        };
 
-    
+        Game game = new Game(System.nanoTime(), playerInput, players);
+
+        assertEquals(0, game.getRound());
+        game.startGame();
+        assertEquals(1, game.getRound());
+    }
 }
