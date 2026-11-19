@@ -1,13 +1,46 @@
 package com.sqt;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 public class TestPlayerInput {
 
     @Test
     void testValidParseRerollSelection() {
-        // TODO: Test 0 selected dice, every individual die, and selections with 2-5 dice.
-        assert false : "Not implemented yet";
+        ArrayList<String> validSelections = new ArrayList<>();
+        ArrayList<Set<Integer>> expectedSelections = new ArrayList<>();
+        
+        // Add valid dice selection combinations and their expected results
+        validSelections.add("");
+        expectedSelections.add(Set.of());
+        for (int i = 1; i <= 5; i++) {
+            validSelections.add(String.valueOf(i));
+            expectedSelections.add(Set.of(i));
+        }
+        for (int i = 2; i <= 5; i++) {
+            StringBuilder sb = new StringBuilder();
+            Set<Integer> expectedSet = new HashSet<>();
+            for (int j = 1; j <= i; j++) {
+                sb.append(j);
+                if (j < i) {
+                    sb.append(" ");
+                }
+                expectedSet.add(j);
+            }
+            validSelections.add(sb.toString());
+            expectedSelections.add(expectedSet);
+        }
+
+        for (int i = 0; i < validSelections.size(); i++) {
+            String input = validSelections.get(i);
+            Set<Integer> expected = expectedSelections.get(i);
+            Set<Integer> result = PlayerInput.parseRerollSelection(input);
+            assert result != null : "Expected non-null result for input: " + input;
+            assert result.equals(expected) : "Expected: " + expected + ", but got: " + result + " for input: " + input;
+        }
     }
 
     @Test
