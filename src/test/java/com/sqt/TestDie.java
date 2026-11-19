@@ -6,13 +6,79 @@ public class TestDie {
 
     @Test
     void testDieValue() {
-        // TODO: Test getValue/setValue, including all boundary values 1 and 6.
-        assert false : "Not implemented yet";
+        Die die = new Die();
+        assert die.getValue() == 1;
+
+        int[] testValues = {1, 2, 3, 4, 5, 6};
+        for (int value : testValues) {
+            die.setValue(value);
+            assert die.getValue() == value;
+        }
     }
 
     @Test
     void testGetASCIIDice() {
-        // TODO: Test Dies 1-5 and verify every face is correct
-        assert false : "Not implemented yet";
+        int[] testValues = {1, 2, 3, 4, 5, 6};
+        String[][] expectedASCII = {
+                {
+                        "+-----+",
+                        "|     |",
+                        "|  O  |",
+                        "|     |",
+                        "+-----+"
+                },
+                {
+                        "+-----+",
+                        "|O    |",
+                        "|     |",
+                        "|    O|",
+                        "+-----+"
+                },
+                {
+                        "+-----+",
+                        "|O    |",
+                        "|  O  |",
+                        "|    O|",
+                        "+-----+"
+                },
+                {
+                        "+-----+",
+                        "|O   O|",
+                        "|     |",
+                        "|O   O|",
+                        "+-----+"
+                },
+                {
+                        "+-----+",
+                        "|O   O|",
+                        "|  O  |",
+                        "|O   O|",
+                        "+-----+"
+                },
+                {
+                        "+-----+",
+                        "|O   O|",
+                        "|O   O|",
+                        "|O   O|",
+                        "+-----+"
+                }
+        };
+
+        Die[] dice = new Die[testValues.length];
+        for (int i = 0; i < testValues.length; i++) {
+            dice[i] = new Die();
+            dice[i].setValue(testValues[i]);
+        }
+
+        String allDiceASCII = Die.getASCIIDice(dice);
+        for (int i = 0; i < testValues.length; i++) {
+            String[] expectedDieASCII = expectedASCII[i];
+            for (String part : expectedDieASCII) {
+                int partIndex = allDiceASCII.indexOf(part);
+                assert partIndex >= 0 : "Expected part not found in ASCII representation: " + part;
+                // Remove the found part from allDiceASCII to avoid duplicate matches
+                allDiceASCII = allDiceASCII.substring(0, partIndex) + allDiceASCII.substring(partIndex + part.length());
+            }
+        }
     }
 }
