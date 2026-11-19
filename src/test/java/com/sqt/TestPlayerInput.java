@@ -45,8 +45,18 @@ public class TestPlayerInput {
 
     @Test
     void testInvalidParseRerollSelection() {
-        // TODO: Test values below 0, above 5, duplicates, commas, and text.
-        assert false : "Not implemented yet";
+        ArrayList<String> invalidSelections = new ArrayList<>();
+        invalidSelections.add("0");
+        invalidSelections.add("6");
+        invalidSelections.add("1 1");
+        invalidSelections.add("abc");
+        invalidSelections.add("1 2 3 4 5 6");
+        invalidSelections.add("-1");
+
+        for (String input : invalidSelections) {
+            Set<Integer> result = PlayerInput.parseRerollSelection(input);
+            assert result == null : "Expected null for invalid input: " + input + ", but got: " + result;
+        }
     }
 
     @Test
