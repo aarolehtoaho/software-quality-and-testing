@@ -9,9 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
+import com.sqt.ScoreSheet.Category;
+
 public class TestGame {
     private final static int EXIT_GAME = 0;
     private final static int REROLL = 1;
+    private final static int CHOOSE_SCORING = 3;
 
     @Test
     void testRerollCount() {
@@ -234,13 +237,86 @@ public class TestGame {
 
     @Test
     void testInitialState() {
-        // TODO: Verify game state values after Game constructor
-        assert false : "Not implemented yet";
+        Player[] players = { new Player(1) };
+        PlayerInput playerInput = new PlayerInput(null);
+        Game game = new Game(System.nanoTime(), playerInput, players);
+        assertEquals(2, game.getAvailableRerolls());
+        assertEquals(0, game.getRound());
+        assertEquals(5, game.getDice().length);
     }
 
     @Test
     void testTurns() {
-        assert false : "Not implemented yet";
+        /*
+        Play a full game of 13 rounds with 4 players. All players will instantly choose
+        the first non filled scoring category, untill all categories are used.
+        The total count of rounds is compared to the count of player turns.
+        After fourth player has used the last category, the game should end and not allow any more turns.
+        */
+        AtomicReference<Game> gameReference = new AtomicReference<>();
+        AtomicInteger completedTurns = new AtomicInteger();
+        Player[] players = new Player[4];
+        for (int i = 0; i < players.length; i++) {
+            players[i] = new Player(i + 1);
+        }
+
+        PlayerInput playerInput = new PlayerInput(null) {
+            private int turnCount = 0;
+
+            @Override
+            public int getMenuChoice() {
+                Game game = gameReference.get();
+                assertEquals(turnCount / players.length + 1, game.getRound(),
+                        "The round should match the number of completed turns.");
+                assert game.getRound() >= 1 && game.getRound() <= 13;
+                return CHOOSE_SCORING;
+            }
+
+            @Override
+            public Category getScoringCategory() {
+                assert turnCount < players.length * Category.values().length
+                        : "No turn should occur after all categories are filled.";
+
+                Player currentPlayer = players[turnCount % players.length];
+                assertEquals((turnCount % players.length) + 1, currentPlayer.getNumber());
+
+                ScoreSheet scoreSheet = currentPlayer.getScoreSheet();
+
+                for (Category category : Category.values()) {
+                    if (!scoreSheet.isCategoryUsed(category)) {
+                        turnCount++;
+                        completedTurns.incrementAndGet();
+                        return category;
+                    }
+                }
+
+                assert false : "No unused category found.";
+                return null;
+            }
+        };
+
+        Game game = new Game(System.nanoTime(), playerInput, players);
+        gameReference.set(game);
+        game.startGame();
+
+        assertEquals(13, game.getRound());
+        assertEquals(players.length * Category.values().length, completedTurns.get(),
+                "52 turns should have been completed.");
+
+        int turnCount = 0;
+        for (Player player : players) {
+            int usedCategories = 0;
+            for (Category category : Category.values()) {
+                if (player.getScoreSheet().isCategoryUsed(category)) {
+                    usedCategories++;
+                }
+            }
+            assertEquals(Category.values().length, usedCategories,
+                    "All categories should have been used for each player.");
+            turnCount += usedCategories;
+        }
+
+        assertEquals(game.getRound() * players.length, turnCount);
     }
 
     @Test
