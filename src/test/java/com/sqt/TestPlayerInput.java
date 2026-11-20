@@ -2,6 +2,7 @@ package com.sqt;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -96,7 +97,7 @@ public class TestPlayerInput {
     }
 
     @Test
-    void testValidParseScoringCategory() {
+    void testValidGetScoringCategory() {
         ArrayList<Integer> validSelections = new ArrayList<>();
         for (int i = 1; i <= 13; i++) {
             validSelections.add(i);
@@ -112,7 +113,7 @@ public class TestPlayerInput {
     }
 
     @Test
-    void testInvalidParseScoringCategory() {
+    void testInvalidGetScoringCategory() {
         ArrayList<String> invalidSelections = new ArrayList<>();
         invalidSelections.add("0");
         invalidSelections.add("14");
@@ -126,14 +127,16 @@ public class TestPlayerInput {
     }
 
     @Test
-    void testGetScoringCategory() {
-        // TODO: Test invalid input followed by valid input.
-        assert false : "Not implemented yet";
-    }
-
-    @Test
     void testGetEnter() {
-        // TODO: Verify getEnter advances to the following line, using Scanner input.
-        assert false : "Not implemented yet";
+        Scanner testScanner = new Scanner("\n");
+        PlayerInput playerInput = new PlayerInput(testScanner);
+        
+        try {
+            playerInput.getEnter();
+        } catch (NoSuchElementException e) {
+            assert false : "getEnter() should not throw NoSuchElementException.";
+        } catch (IllegalStateException e) {
+            assert false : "Scanner is closed, getEnter() should not throw IllegalStateException.";
+        }
     }
 }
