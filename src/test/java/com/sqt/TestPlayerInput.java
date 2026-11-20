@@ -7,6 +7,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import com.sqt.ScoreSheet.Category;
+
 public class TestPlayerInput {
 
     @Test
@@ -77,20 +79,50 @@ public class TestPlayerInput {
 
     @Test
     void testGetMenuChoice() {
-        // TODO: Feed non-numeric and out-of-range input before valid choices 0-3.
-        assert false : "Not implemented yet";
+        /*
+        Feeds non-numeric input before valid choices 0-3.
+        The getMenuChoice() method accepts out of range inputs, which is handled in Game.java
+        */
+        ArrayList<String> testInputs = new ArrayList<>();
+        testInputs.add("text\n");
+        testInputs.add("");
+        testInputs.add("\n");
+        testInputs.add("1\n");
+        
+        Scanner testScanner = new Scanner(String.join("", testInputs));
+        PlayerInput playerInput = new PlayerInput(testScanner);
+        int result = playerInput.getMenuChoice();
+        assert result == 1 : "Expected: 1, but got: " + result;
     }
 
     @Test
     void testValidParseScoringCategory() {
-        // TODO: Test valid values 1-13 and verify the correct category is returned.
-        assert false : "Not implemented yet";
+        ArrayList<Integer> validSelections = new ArrayList<>();
+        for (int i = 1; i <= 13; i++) {
+            validSelections.add(i);
+        }
+
+        for (int selection : validSelections) {
+            Scanner testScanner = new Scanner(String.valueOf(selection) + "\n");
+            PlayerInput playerInput = new PlayerInput(testScanner);
+            Category result = playerInput.getScoringCategory();
+            assert result != null;
+            assert result.ordinal() + 1 == selection;
+        }
     }
 
     @Test
     void testInvalidParseScoringCategory() {
-        // TODO: Test 0, 14, non-numeric input, and empty input.
-        assert false : "Not implemented yet";
+        ArrayList<String> invalidSelections = new ArrayList<>();
+        invalidSelections.add("0");
+        invalidSelections.add("14");
+        invalidSelections.add("abc");
+        invalidSelections.add("");
+
+        Scanner testScanner = new Scanner(String.join("\n", invalidSelections) + "\n");
+        PlayerInput playerInput = new PlayerInput(testScanner);
+        Category result = playerInput.getScoringCategory();
+        assert result == null;
     }
 
     @Test
