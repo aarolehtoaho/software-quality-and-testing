@@ -112,11 +112,11 @@ public class TestScoreSheet {
             Die[] sameValue = new Die[5];
             for (int j = 0; j < 5; j++) {
                 fourOfAKind[j] = new Die();
-                fourOfAKind[j].setValue(getRandomValue(1, 6, i));
+                fourOfAKind[j].setValue(getRandomValue(1, 6, new int[]{i}));
                 threeOfAKind[j] = new Die();
-                threeOfAKind[j].setValue(getRandomValue(1, 6, i));
+                threeOfAKind[j].setValue(getRandomValue(1, 6, new int[]{i}));
                 twoOfAKind[j] = new Die();
-                twoOfAKind[j].setValue(getRandomValue(1, 6, i));
+                twoOfAKind[j].setValue(getRandomValue(1, 6, new int[]{i}));
                 sameValue[j] = new Die();
                 sameValue[j].setValue(i);
             }
@@ -186,8 +186,44 @@ public class TestScoreSheet {
 
     @Test
     void testScoreFullHouse() {
-        // TODO: Test all 3+2 combinations, and all misses by one.
-        assert false : "Not implemented yet";
+        ArrayList<Die[]> validFullHouses = new ArrayList<>();
+        ArrayList<Die[]> invalidFullHouses = new ArrayList<>();
+
+        for (int i = 1; i <= 6; i++) {
+            for (int j = 1; j <= 6; j++) {
+                if (i != j) {
+                    Die[] validFullHouse = new Die[5];
+                    for (int k = 0; k < 3; k++) {
+                        validFullHouse[k] = new Die();
+                        validFullHouse[k].setValue(i);
+                    }
+                    for (int k = 3; k < 5; k++) {
+                        validFullHouse[k] = new Die();
+                        validFullHouse[k].setValue(j);
+                    }
+                    validFullHouses.add(validFullHouse);
+
+                    // Create invalid full house by changing one die
+                    Die[] invalidFullHouse = validFullHouse.clone();
+                    invalidFullHouse[4] = new Die();
+                    int[] exclude = new int[]{i, j};
+                    invalidFullHouse[4].setValue(getRandomValue(1, 6, exclude));
+                    invalidFullHouses.add(invalidFullHouse);
+                }
+            }
+        }
+
+        // Test valid full houses
+        for (Die[] combination : validFullHouses) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.FULL_HOUSE, combination);
+            assertEquals(25, actualScore, "Expected score: 25, but got: " + actualScore);
+        }
+
+        // Test invalid full houses
+        for (Die[] combination : invalidFullHouses) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.FULL_HOUSE, combination);
+            assertEquals(0, actualScore, "Expected score: 0, but got: " + actualScore);
+        }
     }
 
     @Test
@@ -261,11 +297,20 @@ public class TestScoreSheet {
         assert false : "Not implemented yet";
     }
 
-    int getRandomValue(int min, int max, int exclude) {
-        int randomValue = (int) (Math.random() * (max - min + 1)) + min;
-        if (randomValue == exclude) {
-            return (randomValue == max) ? randomValue - 1 : randomValue + 1;
+    int getRandomValue(int min, int max, int[] exclude) {
+        ArrayList<Integer> validValues = new ArrayList<>();
+        for (int i = min; i <= max; i++) {
+            boolean isExcluded = false;
+            for (int ex : exclude) {
+                if (i == ex) {
+                    isExcluded = true;
+                    break;
+                }
+            }
+            if (!isExcluded) {
+                validValues.add(i);
+            }
         }
-        return randomValue;
+        return validValues.get((int) (Math.random() * validValues.size()));
     }
 }
