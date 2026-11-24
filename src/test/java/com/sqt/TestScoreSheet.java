@@ -93,9 +93,95 @@ public class TestScoreSheet {
 
     @Test
     void testScoreOfAKind() {
-        // TODO: Test all six faces and all number of kinds, starting from 6.
-        // Valid combinations returning in points are passed to a one lower of a kind, which must return equal points, and a one higher of a kind, which must return 0 points.
-        assert false : "Not implemented yet";
+        /*
+        Valid combinations returning in points from 4 of a kind are passed to 3 of a kind,
+        which must return equal points. All valid combinations returning in points from
+        3 of a kind are passed to 4 of a kind, which must return 0 points.
+        Exact 2 of a kind combinations are passed to both 3 and 4 of a kind, which must return 0 points.
+        All XXXXX combinations are tested for both, which must return the sum of all dice.
+        */
+        ArrayList<Die[]> exact4OfAKind = new ArrayList<>();
+        ArrayList<Die[]> exact3OfAKind = new ArrayList<>();
+        ArrayList<Die[]> exact2OfAKind = new ArrayList<>();
+        ArrayList<Die[]> allSameValue = new ArrayList<>();
+
+        for (int i = 1; i <= 6; i++) {
+            Die[] fourOfAKind = new Die[5];
+            Die[] threeOfAKind = new Die[5];
+            Die[] twoOfAKind = new Die[5];
+            Die[] sameValue = new Die[5];
+            for (int j = 0; j < 5; j++) {
+                fourOfAKind[j] = new Die();
+                fourOfAKind[j].setValue(getRandomValue(1, 6, i));
+                threeOfAKind[j] = new Die();
+                threeOfAKind[j].setValue(getRandomValue(1, 6, i));
+                twoOfAKind[j] = new Die();
+                twoOfAKind[j].setValue(getRandomValue(1, 6, i));
+                sameValue[j] = new Die();
+                sameValue[j].setValue(i);
+            }
+            allSameValue.add(sameValue);
+
+            for (int j = 0; j < 4; j++) {
+                fourOfAKind[j].setValue(i);
+            }
+            exact4OfAKind.add(fourOfAKind);
+            for (int j = 0; j < 3; j++) {
+                threeOfAKind[j].setValue(i);
+            }
+            exact3OfAKind.add(threeOfAKind);
+            for (int j = 0; j < 2; j++) {
+                twoOfAKind[j].setValue(i);
+            }
+            exact2OfAKind.add(twoOfAKind);
+        }
+
+        // Test 4 of a kind combinations for both 3 and 4 of a kind
+        for (Die[] combination : exact4OfAKind) {
+            int expectedSum = 0;
+            for (Die die : combination) {
+                expectedSum += die.getValue();
+            }
+            int actualSumFor3 = new ScoreSheet().score(ScoreSheet.Category.THREE_OF_A_KIND, combination);
+            int actualSumFor4 = new ScoreSheet().score(ScoreSheet.Category.FOUR_OF_A_KIND, combination);
+            assertEquals(expectedSum, actualSumFor3, "Expected sum: " + expectedSum + ", but got: " + actualSumFor3);
+            assertEquals(expectedSum, actualSumFor4, "Expected sum: " + expectedSum + ", but got: " + actualSumFor4);
+        }
+
+        // Test 3 of a kind combinations for both 3 and 4 of a kind
+        for (Die[] combination : exact3OfAKind) {
+            int expectedSum3OfAKind = 0;
+            for (Die die : combination) {
+                expectedSum3OfAKind += die.getValue();
+            }
+            int expectedSum4OfAKind = 0;
+            int actualSumFor3 = new ScoreSheet().score(ScoreSheet.Category.THREE_OF_A_KIND, combination);
+            int actualSumFor4 = new ScoreSheet().score(ScoreSheet.Category.FOUR_OF_A_KIND, combination);
+            assertEquals(expectedSum3OfAKind, actualSumFor3, "Expected sum: " + expectedSum3OfAKind + ", but got: " + actualSumFor3);
+            assertEquals(expectedSum4OfAKind, actualSumFor4, "Expected sum: " + expectedSum4OfAKind + ", but got: " + actualSumFor4);
+        }
+
+        // Test 2 of a kind combinations for both 3 and 4 of a kind
+        for (Die[] combination : exact2OfAKind) {
+            int expectedSum3OfAKind = 0;
+            int expectedSum4OfAKind = 0;
+            int actualSumFor3 = new ScoreSheet().score(ScoreSheet.Category.THREE_OF_A_KIND, combination);
+            int actualSumFor4 = new ScoreSheet().score(ScoreSheet.Category.FOUR_OF_A_KIND, combination);
+            assertEquals(expectedSum3OfAKind, actualSumFor3, "Expected sum: " + expectedSum3OfAKind + ", but got: " + actualSumFor3);
+            assertEquals(expectedSum4OfAKind, actualSumFor4, "Expected sum: " + expectedSum4OfAKind + ", but got: " + actualSumFor4);
+        }
+
+        // Test all same value combinations for both 3 and 4 of a kind
+        for (Die[] combination : allSameValue) {
+            int expectedSum = 0;
+            for (Die die : combination) {
+                expectedSum += die.getValue();
+            }
+            int actualSumFor3 = new ScoreSheet().score(ScoreSheet.Category.THREE_OF_A_KIND, combination);
+            int actualSumFor4 = new ScoreSheet().score(ScoreSheet.Category.FOUR_OF_A_KIND, combination);
+            assertEquals(expectedSum, actualSumFor3, "Expected sum: " + expectedSum + ", but got: " + actualSumFor3);
+            assertEquals(expectedSum, actualSumFor4, "Expected sum: " + expectedSum + ", but got: " + actualSumFor4);
+        }
     }
 
     @Test
@@ -173,5 +259,13 @@ public class TestScoreSheet {
     void testToString() {
         // TODO: Execute all category entries and compare the output to an empty ScoringCategory string.
         assert false : "Not implemented yet";
+    }
+
+    int getRandomValue(int min, int max, int exclude) {
+        int randomValue = (int) (Math.random() * (max - min + 1)) + min;
+        if (randomValue == exclude) {
+            return (randomValue == max) ? randomValue - 1 : randomValue + 1;
+        }
+        return randomValue;
     }
 }
