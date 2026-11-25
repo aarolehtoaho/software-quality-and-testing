@@ -1,5 +1,6 @@
 package com.sqt;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -167,24 +168,29 @@ public class TestGame {
 
     @Test
     void testInvalidDiceSelections() {
-        ArrayList<Set<Integer>> invalidSelections = new ArrayList<>();
-        invalidSelections.add(Set.of(0));
-        invalidSelections.add(Set.of(6));
-        invalidSelections.add(Set.of(-1));
-        invalidSelections.add(Set.of(1, 2, 3, 4, 5, 6));
-        invalidSelections.add(Set.of(1, 2, -1));
+        ArrayList<ArrayList<Integer>> invalidSelections = new ArrayList<>();
+        invalidSelections.add(new ArrayList<>(Arrays.asList(0)));
+        invalidSelections.add(new ArrayList<>(Arrays.asList(6)));
+        invalidSelections.add(new ArrayList<>(Arrays.asList(-1)));
+        invalidSelections.add(new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6)));
+        invalidSelections.add(new ArrayList<>(Arrays.asList(1, 2, -1)));
+        invalidSelections.add(new ArrayList<>(Arrays.asList(1, 2, 2)));
+        
+        StringBuilder testInputBuilder = new StringBuilder();
+        for (ArrayList<Integer> selection : invalidSelections) {
+            for (Integer number : selection) {
+                testInputBuilder.append(number).append(" ");
+            }
+            testInputBuilder.append("\n");
+        }
+        testInputBuilder.append(" \n");  // Empty selection to cancel reroll
 
+        Scanner testScanner = new Scanner(testInputBuilder.toString());
         AtomicReference<Game> gameReference = new AtomicReference<>();
 
-        PlayerInput playerInput = new PlayerInput(null) {
+        PlayerInput playerInput = new PlayerInput(testScanner) {
             Die[] lastDiceState = null;
-
-            @Override
-            public Set<Integer> getDiceToReroll() {
-                Set<Integer> selection = invalidSelections.remove(0);
-                System.out.println("Testing invalid selection: " + selection);
-                return selection;
-            }
+            int selectionIndex = 1;
 
             @Override
             public int getMenuChoice() {
@@ -198,7 +204,8 @@ public class TestGame {
                                 "Dice value changed after invalid selection: " + lastDiceState[i].getValue() + " != " + currentDiceState[i].getValue());
                     }
                 }
-                if (!invalidSelections.isEmpty()) {
+                if (selectionIndex < 2) {
+                    selectionIndex++;
                     return REROLL;
                 }
                 return EXIT_GAME;
