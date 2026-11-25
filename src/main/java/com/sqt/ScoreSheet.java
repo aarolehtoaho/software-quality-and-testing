@@ -112,7 +112,7 @@ public class ScoreSheet {
         }
 
         for(int value = 1; value <= 6; value++) {
-            if(counts[value] > kind) {
+            if(counts[value] >= kind) { // Fixed off-by-one error. Was > instead of >=
                 return sum;
             }
         }
@@ -136,10 +136,10 @@ public class ScoreSheet {
         boolean three = false;
 
         for(int value = 1; value <= 6; value++) {
-            if(counts[value] >= 2) {
+            if(counts[value] == 2) {    // Fix bug by changing >= to ==. In a valid full house, the three-of-a-kind would only set two to true.
                 two = true;
             }
-            else if(counts[value] >= 3) {
+            else if(counts[value] == 3) {   // Changed >= to ==
                 three = true;
             }
         }
