@@ -312,8 +312,66 @@ public class TestScoreSheet {
 
     @Test
     void testScoreLargeStraight() {
-        // TODO: Test the two valid sequences and boundary invalid sequences.
-        assert false : "Not implemented yet";
+        // Test the two valid sequences and boundary invalid sequences.
+        ArrayList<Die[]> validLargeStraights = new ArrayList<>();
+        for (int i = 1; i <= 2; i++) {
+            Die[] largeStraight = new Die[5];
+            for (int j = 0; j < 5; j++) {
+                largeStraight[j] = new Die();
+                largeStraight[j].setValue(i + j);
+            }
+            validLargeStraights.add(largeStraight);
+        }
+
+        ArrayList<Die[]> invalidLargeStraights = new ArrayList<>();
+        for (Die[] validCombination : validLargeStraights) {
+            for (int i = 0; i < 5; i++) {
+                int currentValue = validCombination[i].getValue();
+                for (int newValue = 1; newValue <= 6; newValue++) {
+                    if (newValue == currentValue) {
+                        continue;
+                    }
+
+                    Die[] mutatedCombination = validCombination.clone();
+                    mutatedCombination[i] = new Die();
+                    mutatedCombination[i].setValue(newValue);
+                    if (!hasLargeStraight(mutatedCombination)) {
+                        invalidLargeStraights.add(mutatedCombination);
+                    }
+                }
+            }
+        }
+
+        // Shuffle the valid large straights
+        for (Die[] combination : validLargeStraights) {
+            for (int i = 0; i < combination.length; i++) {
+                int randomIndexToSwap = getRandomValue(0, 4, new int[]{i});
+                Die temp = combination[randomIndexToSwap];
+                combination[randomIndexToSwap] = combination[i];
+                combination[i] = temp;
+            }
+        }
+
+        // Test valid large straights
+        for (Die[] combination : validLargeStraights) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.LARGE_STRAIGHT, combination);
+            assertEquals(40, actualScore, "Expected score: 40, but got: " + actualScore);
+        }
+
+        for (Die[] combination : invalidLargeStraights) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.LARGE_STRAIGHT, combination);
+            assertEquals(0, actualScore, "Expected score: 0, but got: " + actualScore);
+        }
+    }
+
+    private boolean hasLargeStraight(Die[] dice) {
+        boolean[] faces = new boolean[7];
+        for (Die die : dice) {
+            faces[die.getValue()] = true;
+        }
+
+        return (faces[1] && faces[2] && faces[3] && faces[4] && faces[5]) ||
+               (faces[2] && faces[3] && faces[4] && faces[5] && faces[6]);
     }
 
     @Test
