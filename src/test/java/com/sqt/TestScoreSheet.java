@@ -133,6 +133,13 @@ public class TestScoreSheet {
             for (int j = 0; j < 2; j++) {
                 twoOfAKind[j].setValue(i);
             }
+            int differentValue = 1;
+            for (int j = 2; j < 5; j++) {
+                if (differentValue == i) {
+                    differentValue++;
+                }
+                twoOfAKind[j].setValue(differentValue++);
+            }
             exact2OfAKind.add(twoOfAKind);
         }
 
