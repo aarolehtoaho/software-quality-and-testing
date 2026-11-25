@@ -228,8 +228,86 @@ public class TestScoreSheet {
 
     @Test
     void testScoreSmallStraight() {
-        // TODO: Test streak lengths 0-5 and all small-straight combinations.
-        assert false : "Not implemented yet";
+        /*
+        Test all valid sequences 1234X, 2345X, 3456X,
+        and boundary invalid sequences.
+        Shuffle the order of the dice in valid sequences.
+        */
+        ArrayList<Die[]> validSmallStraights = new ArrayList<>();
+        // Create all valid small straights
+        for (int i = 1; i <= 3; i++) {
+            for (int j = 1; j <= 6; j++) {
+                int[] values = {i, i + 1, i + 2, i + 3, j};
+                Die[] smallStraight = new Die[5];
+                for (int k = 0; k < 5; k++) {
+                    smallStraight[k] = new Die();
+                    smallStraight[k].setValue(values[k]);
+                }
+                validSmallStraights.add(smallStraight);
+            }
+        }
+        
+        ArrayList<Die[]> invalidSmallStraights = new ArrayList<>();
+        for (Die[] validCombination : validSmallStraights) {
+            ArrayList<Die[]> possibleMutations = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                int currentValue = validCombination[i].getValue();
+                int lastDieValue = validCombination[4].getValue();
+                if (currentValue == lastDieValue) {
+                    continue;
+                }
+
+                for (int newValue = 1; newValue <= 6; newValue++) {
+                    if (newValue == currentValue) {
+                        continue;
+                    }
+
+                    Die[] mutatedCombination = validCombination.clone();
+                    mutatedCombination[i] = new Die();
+                    mutatedCombination[i].setValue(newValue);
+                    if (!hasSmallStraight(mutatedCombination)) {
+                        possibleMutations.add(mutatedCombination);
+                    }
+                }
+            }
+            invalidSmallStraights.addAll(possibleMutations);
+        }
+
+        // Shuffle the valid small straights
+        for (Die[] combination : validSmallStraights) {
+            for (int i = 0; i < combination.length; i++) {
+                int randomIndexToSwap = getRandomValue(0, 4, new int[]{i});
+                Die temp = combination[randomIndexToSwap];
+                combination[randomIndexToSwap] = combination[i];
+                combination[i] = temp;
+            }
+        }
+
+        // Test valid small straights
+        for (Die[] combination : validSmallStraights) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.SMALL_STRAIGHT, combination);
+            assertEquals(30, actualScore, "Expected score: 30, but got: " + actualScore);
+        }
+
+        // Test invalid small straights
+        for (Die[] combination : invalidSmallStraights) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.SMALL_STRAIGHT, combination);
+            assertEquals(0, actualScore, "Expected score: 0, but got: " + actualScore);
+        }
+    }
+
+    private boolean hasSmallStraight(Die[] dice) {
+        boolean[] faces = new boolean[7];
+        for (Die die : dice) {
+            faces[die.getValue()] = true;
+        }
+
+        for (int start = 1; start <= 3; start++) {
+            if (faces[start] && faces[start + 1] && faces[start + 2] && faces[start + 3]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Test
