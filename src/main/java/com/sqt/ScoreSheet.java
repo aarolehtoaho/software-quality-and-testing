@@ -191,7 +191,7 @@ public class ScoreSheet {
     public int scoreYahtzee(Die[] dice) {
         
         for(int i = 1; i < dice.length; i++) {
-            if(dice[1].getValue() != dice[i].getValue()) {
+            if(dice[0].getValue() != dice[i].getValue()) {  // Fixed bug by changing dice[1].getValue() to dice[0].getValue()
                 return 0;
             }
         }
