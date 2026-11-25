@@ -81,4 +81,17 @@ public class TestDie {
             }
         }
     }
+
+    @Test
+    void testToAsciiInvalidValue() {
+        Die[] dice = new Die[1];
+        dice[0] = new Die();
+        dice[0].setValue(7);
+        try {
+            Die.getASCIIDice(dice);
+            assert false : "Expected IllegalStateException for invalid die value.";
+        } catch (IllegalStateException e) {
+            assert e.getMessage().contains("Invalid dice value");
+        }
+    }
 }
