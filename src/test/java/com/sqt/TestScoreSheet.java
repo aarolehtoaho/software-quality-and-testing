@@ -448,20 +448,70 @@ public class TestScoreSheet {
 
     @Test
     void testScoreAllCategories() {
-        // TODO: For 13 random dice combinations, score all 13 categories and gather the total score, which must equal the sum of all category scores.
-        assert false : "Not implemented yet";
+        // For 13 random dice combinations, score all 13 categories and gather the total score, which must equal the sum of all category scores.
+        ArrayList<Die[]> randomDiceCombinations = new ArrayList<>();
+        for (int i = 0; i < 13; i++) {
+            Die[] dice = new Die[5];
+            for (int j = 0; j < dice.length; j++) {
+                dice[j] = new Die();
+                dice[j].setValue(getRandomValue(1, 6, new int[]{}));
+            }
+            randomDiceCombinations.add(dice);
+        }
+
+        ScoreSheet scoreSheet = new ScoreSheet();
+        int expectedTotalScore = 0;
+        for (int i = 0; i < 13; i++) {
+            int categoryScore = scoreSheet.score(ScoreSheet.Category.values()[i], randomDiceCombinations.get(i));
+            expectedTotalScore += categoryScore;
+        }
+
+        assertEquals(expectedTotalScore, scoreSheet.getCurrentScore(),
+                "The total score must equal the sum of all category scores.");
     }
 
     @Test
     void testInitialScoreSheetStatus() {
-        // TODO: Test an initially unused sheet, used categories, and the running score total.
-        assert false : "Not implemented yet";
+        // Check the categories of an initially unused sheet, and the score total.
+        ScoreSheet scoreSheet = new ScoreSheet();
+        for (ScoreSheet.Category category : ScoreSheet.Category.values()) {
+            assertTrue(!scoreSheet.isCategoryUsed(category), "Category " + category + " should be unused initially.");
+        }
+        assertEquals(0, scoreSheet.getCurrentScore(), "Initial score should be 0.");
     }
 
     @Test
     void testToString() {
-        // TODO: Execute all category entries and compare the output to an empty ScoringCategory string.
-        assert false : "Not implemented yet";
+        // Empty ScoringCategory string should contain 'Unused' for each category, and the total score of 0.
+        // String with all categories filled should not contain "Unused" and should have the correct total score.
+        ScoreSheet scoreSheet = new ScoreSheet();
+        String initialString = scoreSheet.toString();
+        String[] lines = initialString.split(System.lineSeparator());
+        int unusedCount = 0;
+        for (String line : lines) {
+            if (line.contains("Unused")) {
+                unusedCount++;
+            }
+        }
+        assertEquals(13, unusedCount, "Initial string should indicate 13 unused categories.");
+    
+        ScoreSheet filledScoreSheet = new ScoreSheet();
+        int expectedTotalScore = 0;
+        for (ScoreSheet.Category category : ScoreSheet.Category.values()) {
+            Die[] dice = new Die[5];
+            for (int i = 0; i < dice.length; i++) {
+                dice[i] = new Die();
+                dice[i].setValue(getRandomValue(1, 6, new int[]{}));
+            }
+            int categoryScore = filledScoreSheet.score(category, dice);
+            expectedTotalScore += categoryScore;
+        }
+        String filledString = filledScoreSheet.toString();
+        String[] filledLines = filledString.split(System.lineSeparator());
+        for (String line : filledLines) {
+            assertTrue(!line.contains("Unused"), "Filled string should not contain 'Unused' for any category.");
+        }
+        assertTrue(filledString.contains("Total: " + expectedTotalScore), "Filled string should contain the correct total score.");
     }
 
     int getRandomValue(int min, int max, int[] exclude) {
