@@ -376,8 +376,39 @@ public class TestScoreSheet {
 
     @Test
     void testScoreYahtzee() {
-        // TODO: Test all six valid faces, resulting in 50 points, and invalid off by one combinations resulting in 0 points.
-        assert false : "Not implemented yet";
+        // Test all six valid faces, resulting in 50 points, and invalid off by one combinations resulting in 0 points.
+        ArrayList<Die[]> validYahtzees = new ArrayList<>();
+        for (int i = 1; i <= 6; i++) {
+            Die[] yahtzee = new Die[5];
+            for (int j = 0; j < 5; j++) {
+                yahtzee[j] = new Die();
+                yahtzee[j].setValue(i);
+            }
+            validYahtzees.add(yahtzee);
+        }
+
+        ArrayList<Die[]> invalidYahtzees = new ArrayList<>();
+        for (Die[] validCombination : validYahtzees) {
+            int randomIndex = getRandomValue(0, 4, new int[]{});
+            int currentValue = validCombination[randomIndex].getValue();
+            int newValue = getRandomValue(1, 6, new int[]{currentValue});
+            Die[] mutatedCombination = validCombination.clone();
+            mutatedCombination[randomIndex] = new Die();
+            mutatedCombination[randomIndex].setValue(newValue);
+            invalidYahtzees.add(mutatedCombination);
+        }
+
+        // Test valid Yahtzees
+        for (Die[] combination : validYahtzees) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.YAHTZEE, combination);
+            assertEquals(50, actualScore, "Expected score: 50, but got: " + actualScore);
+        }
+
+        // Test invalid Yahtzees
+        for (Die[] combination : invalidYahtzees) {
+            int actualScore = new ScoreSheet().score(ScoreSheet.Category.YAHTZEE, combination);
+            assertEquals(0, actualScore, "Expected score: 0, but got: " + actualScore);
+        }
     }
 
     @Test
