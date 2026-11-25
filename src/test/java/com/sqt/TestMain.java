@@ -95,4 +95,10 @@ public class TestMain {
 
         assertTrue(output.contains("Invalid input."));
     }
+
+    @Test
+    void testMainClass() {
+        Main mainInstance = new Main();
+        assertTrue(mainInstance instanceof Main);
+    }
 }
