@@ -29,7 +29,7 @@ public class Game {
         this.seed = seed;
         this.playerInput = playerInput;
         rng = new Random(seed);
-        this.players = players;
+        this.players = players.clone();  // Fix encapsulation issue by cloning the players array
 
         for (int i = 0; i < dice.length; i++) {
             dice[i] = new Die();
@@ -37,7 +37,7 @@ public class Game {
     }
 
     public Die[] getDice() {
-        return dice;
+        return dice.clone();  // Fix encapsulation issue by returning a copy of the dice
     }
 
     public int getRound() {
