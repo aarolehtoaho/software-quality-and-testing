@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
+import com.sqt.ScoreSheet.Category;
+
 public class TestScoreSheet {
     private static Die[][] allCombinations = new Die[7776][5];
 
@@ -475,6 +477,27 @@ public class TestScoreSheet {
 
         assertEquals(expectedTotalScore, scoreSheet.getCurrentScore(),
                 "The total score must equal the sum of all category scores.");
+    }
+
+    @Test
+    void testScoreNullCategory() {
+        ScoreSheet scoreSheet = new ScoreSheet();
+        Die[] dice = new Die[5];
+        for (int i = 0; i < dice.length; i++) {
+            dice[i] = new Die();
+            dice[i].setValue(1);
+        }
+        
+        int result = -1;
+        try {
+            Category nullCategory = null;
+            result = scoreSheet.score(nullCategory, dice);
+        } catch (NullPointerException e) {
+            assert true;
+        } catch (Exception e) {
+            assert false : "Expected NullPointerException, but got: " + e.getClass().getSimpleName();
+        }
+        assert result == -1;
     }
 
     @Test
