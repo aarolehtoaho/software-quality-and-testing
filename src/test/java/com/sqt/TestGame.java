@@ -426,4 +426,36 @@ public class TestGame {
         game.startGame();
         assertEquals(1, game.getRound());
     }
+
+    @Test
+    void testDuplicateScoringCategory() {
+        Player[] players = { new Player(1) };
+        PlayerInput playerInput = new PlayerInput(null) {
+            private int choiceIndex = 0;
+
+            @Override
+            public int getMenuChoice() {
+                if (choiceIndex < 2) {
+                    choiceIndex++;
+                    return CHOOSE_SCORING;
+                }
+                return EXIT_GAME;
+            }
+
+            @Override
+            public Category getScoringCategory() {
+                if (choiceIndex <= 2) {
+                    choiceIndex++;
+                    return Category.ONES;
+                }
+                return null;
+            }
+        };
+
+        Game game = new Game(System.nanoTime(), playerInput, players);
+        assertEquals(0, game.getRound());
+        game.startGame();
+        assertEquals(2, game.getRound());
+        assertTrue(players[0].getScoreSheet().isCategoryUsed(Category.ONES));
+    }
 }
