@@ -127,6 +127,12 @@ public class TestPlayerInput {
     }
 
     @Test
+    void testNullParseScoringCategory() {
+        assert PlayerInput.parseScoringCategory(null) == null : "Expected null for null input";
+        assert PlayerInput.parseScoringCategory("") == null : "Expected null for empty input";
+    }
+
+    @Test
     void testGetEnter() {
         Scanner testScanner = new Scanner("\n");
         PlayerInput playerInput = new PlayerInput(testScanner);
