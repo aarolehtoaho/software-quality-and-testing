@@ -1,5 +1,7 @@
 package com.sqt;
 
+import java.io.OutputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -559,5 +561,42 @@ public class TestScoreSheet {
             }
         }
         return validValues.get((int) (Math.random() * validValues.size()));
+    }
+
+    @Test
+    void testScoringPerformance() {
+        Die[][] allCombinations = getAllCombinations();
+        long[] totalTimePerCategory = new long[ScoreSheet.Category.values().length];
+
+        PrintStream originalOut = System.out;   // Prevent output flooding with the massive number of combinations being tested
+        try (PrintStream discardedOutput = new PrintStream(OutputStream.nullOutputStream())) {
+            System.setOut(discardedOutput);
+            for (Die[] combination : allCombinations) {
+                for (int i = 0; i < ScoreSheet.Category.values().length; i++) {
+                    ScoreSheet.Category category = ScoreSheet.Category.values()[i];
+                    long startTime = System.nanoTime();
+                    new ScoreSheet().score(category, combination);
+                    long endTime = System.nanoTime();
+                    totalTimePerCategory[i] += (endTime - startTime);
+                }
+            }
+        } finally {
+            System.setOut(originalOut);
+        }
+
+        // Print the average times
+        for (int i = 0; i < ScoreSheet.Category.values().length; i++) {
+            ScoreSheet.Category category = ScoreSheet.Category.values()[i];
+            long averageTime = totalTimePerCategory[i] / allCombinations.length;
+            System.out.println("Average time for " + category + ": " + averageTime + " ns");
+        }
+
+        float thresholdMilliseconds = 0.1f;
+        for (int i = 0; i < ScoreSheet.Category.values().length; i++) {
+            long averageTime = totalTimePerCategory[i] / allCombinations.length;
+            float averageTimeMilliseconds = averageTime / 1_000_000.0f;
+            assertTrue(averageTimeMilliseconds < thresholdMilliseconds,
+                    "Average time for " + ScoreSheet.Category.values()[i] + " exceeded threshold: " + averageTimeMilliseconds + " ms");
+        }
     }
 }
