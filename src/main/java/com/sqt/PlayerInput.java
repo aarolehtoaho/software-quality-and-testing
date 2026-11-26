@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.Scanner;
 import java.util.Set;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 import com.sqt.ScoreSheet.Category;
 
 public class PlayerInput {
@@ -14,6 +16,12 @@ public class PlayerInput {
      * Constructs a new PlayerInput that utilizes the given {@code scanner} for reading the player's input.
      * @param scanner Scanner used for reading input
      */
+
+    @SuppressFBWarnings(
+        value = "EI_EXPOSE_REP2",
+        justification = "The scanner is intentionally shared"
+    )
+
     public PlayerInput(Scanner scanner) {
         this.scanner = scanner;
     }
