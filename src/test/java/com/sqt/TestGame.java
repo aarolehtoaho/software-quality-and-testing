@@ -402,4 +402,28 @@ public class TestGame {
         game.startGame();
         assertEquals(1, game.getRound());
     }
+
+    @Test
+    void testViewScoreMenuSelection() {
+        Player[] players = { new Player(1) };
+        String scannerInput = "\n"; // Enter to continue after viewing score
+        Scanner testScanner = new Scanner(scannerInput);
+        PlayerInput playerInput = new PlayerInput(testScanner) {
+            private int choiceIndex = 0;
+
+            @Override
+            public int getMenuChoice() {
+                if (choiceIndex == 0) {
+                    choiceIndex++;
+                    return 2; // View score option
+                }
+                return EXIT_GAME;
+            }
+        };
+
+        Game game = new Game(System.nanoTime(), playerInput, players);
+        assertEquals(0, game.getRound());
+        game.startGame();
+        assertEquals(1, game.getRound());
+    }
 }
