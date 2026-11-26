@@ -80,6 +80,9 @@ public class TestDie {
                 allDiceASCII = allDiceASCII.substring(0, partIndex) + allDiceASCII.substring(partIndex + part.length());
             }
         }
+
+        String dieNumberLine = "   D1       D2       D3       D4       D5       D6";
+        assert allDiceASCII.contains(dieNumberLine) : "Die numbers not found in ASCII representation";
     }
 
     @Test
