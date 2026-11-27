@@ -1,7 +1,8 @@
-# Test portability of the Java code across different Java versions
-# This workflow runs the Maven verification on Java 17, 21, 25 and 27
+# Check Java portability and quality on multiple JDK versions.
+# Maven verify runs tests, creates the JaCoCo report, and fails if any class is below 90%.
+# PIT mutation testing runs during verify and fails if its mutation score is below 80%.
 
-name: Java Verification
+name: Java Quality Checks
 
 on:
   workflow_dispatch:
@@ -11,7 +12,7 @@ on:
     branches: [main]
 
 jobs:
-  java-verification:
+  java-quality-checks:
     runs-on: ubuntu-latest
 
     strategy:
@@ -29,5 +30,5 @@ jobs:
           java-version: ${{ matrix.java-version }}
           cache: maven
 
-      - name: Verify Java code with Maven
+      - name: Run tests and quality checks
         run: mvn --batch-mode verify
