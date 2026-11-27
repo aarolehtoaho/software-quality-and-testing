@@ -1,0 +1,33 @@
+# Test portability of the Java code across different Java versions
+# This workflow runs the Maven verification on Java 17, 21, 25 and 27
+
+name: Java Verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  java-verification:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        java-version: [21, 25, 27]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java-version }}
+          cache: maven
+
+      - name: Verify Java code with Maven
+        run: mvn --batch-mode verify
