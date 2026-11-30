@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -288,8 +289,10 @@ public class TestGame {
         Player[] players = { new Player(1) };
         Game game = new Game(System.nanoTime(), playerInput, players);
 
+        assertEquals(0, game.getRound());
         game.startGame();
         assertEquals(0, players[0].getScoreSheet().getCurrentScore(), "Player should not have scored any points.");
+        assertEquals(1, game.getRound(), "The turn should not have completed");
     }
 
     @Test
@@ -325,14 +328,14 @@ public class TestGame {
                 Game game = gameReference.get();
                 assertEquals(turnCount / players.length + 1, game.getRound(),
                         "The round should match the number of completed turns.");
-                assert game.getRound() >= 1 && game.getRound() <= 13;
+                assertTrue(game.getRound() >= 1 && game.getRound() <= 13);
                 return CHOOSE_SCORING;
             }
 
             @Override
             public Category getScoringCategory() {
-                assert turnCount < players.length * Category.values().length
-                        : "No turn should occur after all categories are filled.";
+                assertTrue(turnCount < players.length * Category.values().length
+                        , "No turn should occur after all categories are filled.");
 
                 Player currentPlayer = players[turnCount % players.length];
                 assertEquals((turnCount % players.length) + 1, currentPlayer.getNumber());
@@ -347,7 +350,7 @@ public class TestGame {
                     }
                 }
 
-                assert false : "No unused category found.";
+                assertFalse(false, "No unused category found.");
                 return null;
             }
         };
