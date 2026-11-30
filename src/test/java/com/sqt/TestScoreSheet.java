@@ -573,6 +573,9 @@ public class TestScoreSheet {
         Die[][] allCombinations = getAllCombinations();
         long[] totalTimePerCategory = new long[ScoreSheet.Category.values().length];
 
+        Runtime runtime = Runtime.getRuntime();
+        long initialMemory = runtime.totalMemory() - runtime.freeMemory();
+
         PrintStream originalOut = System.out;   // Prevent output flooding with the massive number of combinations being tested
         try (PrintStream discardedOutput = new PrintStream(OutputStream.nullOutputStream())) {
             System.setOut(discardedOutput);
@@ -588,6 +591,13 @@ public class TestScoreSheet {
         } finally {
             System.setOut(originalOut);
         }
+
+        long finalMemory = runtime.totalMemory() - runtime.freeMemory();
+        long memoryUsed = finalMemory - initialMemory;
+        System.out.println("Memory used during scoring: " + memoryUsed + " bytes");
+        long maxThresholdBytes = 100 * 1024 * 1024; // 100 MB
+        assertTrue(memoryUsed < maxThresholdBytes, "Memory used during scoring exceeded threshold: " + memoryUsed + " bytes");
+        
 
         // Print the average times
         for (int i = 0; i < ScoreSheet.Category.values().length; i++) {
