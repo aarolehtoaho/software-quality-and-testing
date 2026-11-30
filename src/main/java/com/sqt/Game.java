@@ -125,7 +125,7 @@ public class Game {
     }
 
     private void rollDice(Die[] dice) {
-        for(int i = 0; i < dice.length - 1; i++) {
+        for (int i = 0; i < dice.length; i++) { // Fixed off-by-one error by changing i < dice.length - 1 to i < dice.length
             roll(dice[i]);
         }
     }
