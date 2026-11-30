@@ -487,7 +487,7 @@ public class TestGame {
 
             @Override
             public int getMenuChoice() {
-                if (choiceIndex < 2) {
+                if (choiceIndex <= 2) {
                     choiceIndex++;
                     return CHOOSE_SCORING;
                 }
@@ -496,7 +496,7 @@ public class TestGame {
 
             @Override
             public Category getScoringCategory() {
-                if (choiceIndex <= 2) {
+                if (choiceIndex <= 3) {
                     choiceIndex++;
                     return Category.ONES;
                 }
