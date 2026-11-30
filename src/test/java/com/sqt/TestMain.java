@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.Scanner;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -28,16 +29,39 @@ public class TestMain {
     }
 
     @Test
-    void testPlayerCountBoundaries() {
-        int[] boundaryCounts = {1, 4};
+    void testPlayerCounts() {
+        int[] counts = {1, 2, 3, 4};
 
-        for (int count : boundaryCounts) {
+        for (int count : counts) {
             String testSequence = count + "\n"; // Valid player count
             testSequence += "0\n"; // Exit game
             Scanner testScanner = new Scanner(testSequence);
 
             int selectedCount = Main.selectPlayerCount(testScanner);
-            assert selectedCount == count : "Expected player count: " + count + ", but got: " + selectedCount;
+            assertEquals(selectedCount, count, "Expected player count: " + count + ", but got: " + selectedCount);
+        }
+    }
+
+    @Test
+    void testFullGame() {
+        int[] playerCounts = {1, 2, 3, 4};
+
+        for (int playerCount : playerCounts) {
+            StringBuilder testSequence = new StringBuilder();
+            testSequence.append("1\n"); // Start new game
+            testSequence.append(playerCount).append("\n");
+            for (int i = 0; i < playerCount; i++) {
+                for (int category = 1; category <= 13; category++) {
+                    testSequence.append("3\n"); // Select scoring
+                    testSequence.append(category).append("\n"); // Select category
+                }
+            }
+            testSequence.append("0\n"); // Exit game
+            String output = runMainWithInput(testSequence.toString());
+            assertTrue(output.contains("Game Over!"));
+            for (int playerNumber = 1; playerNumber <= playerCount; playerNumber++) {
+                assertTrue(output.contains("Player " + playerNumber + "'s final score: "));
+            }
         }
     }
 
@@ -49,7 +73,7 @@ public class TestMain {
         Scanner testScanner = new Scanner(testSequence);
 
         int selectedCount = Main.selectPlayerCount(testScanner);
-        assert selectedCount == 2 : "Expected player count: 2, but got: " + selectedCount;
+        assertEquals(2, selectedCount, "Expected player count: 2, but got: " + selectedCount);
     }
 
     private String runMainWithInput(String input) {
