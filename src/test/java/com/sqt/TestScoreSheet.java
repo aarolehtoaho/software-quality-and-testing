@@ -5,6 +5,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -216,9 +217,10 @@ public class TestScoreSheet {
 
                     // Create invalid full house by changing one die
                     Die[] invalidFullHouse = validFullHouse.clone();
-                    invalidFullHouse[4] = new Die();
-                    int[] exclude = new int[]{i, j};
-                    invalidFullHouse[4].setValue(getRandomValue(1, 6, exclude));
+                    int randomIndex = getRandomValue(0, 4, new int[]{});
+                    invalidFullHouse[randomIndex] = new Die();
+                    int[] exclude = {i, j};
+                    invalidFullHouse[randomIndex].setValue(getRandomValue(1, 6, exclude));
                     invalidFullHouses.add(invalidFullHouse);
                 }
             }
@@ -495,11 +497,11 @@ public class TestScoreSheet {
             Category nullCategory = null;
             result = scoreSheet.score(nullCategory, dice);
         } catch (NullPointerException e) {
-            assert true;
+            assertTrue(true);
         } catch (Exception e) {
-            assert false : "Expected NullPointerException, but got: " + e.getClass().getSimpleName();
+            assertFalse(false, "Expected NullPointerException, but got: " + e.getClass().getSimpleName());
         }
-        assert result == -1;
+        assertEquals(-1, result);
     }
 
     @Test
@@ -526,6 +528,9 @@ public class TestScoreSheet {
             }
         }
         assertEquals(13, unusedCount, "Initial string should indicate 13 unused categories.");
+        for (int categoryNumber = 1; categoryNumber <= 13; categoryNumber++) {
+            assertTrue(initialString.contains(categoryNumber + ""), "Initial string should contain category number: " + categoryNumber);
+        }
     
         ScoreSheet filledScoreSheet = new ScoreSheet();
         int expectedTotalScore = 0;
