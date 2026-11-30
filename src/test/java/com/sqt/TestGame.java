@@ -1,4 +1,6 @@
 package com.sqt;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -162,7 +164,54 @@ public class TestGame {
 
             Game game = new Game(System.nanoTime(), playerInput, players);
             System.out.println("Starting game with " + count + " players...");
+            assertEquals(0, game.getRound());
             game.startGame();
+            assertEquals(1, game.getRound());
+        }
+    }
+
+    @Test
+    void testDiceReroll() {
+        Game game = new Game(System.nanoTime(), new PlayerInput(null), new Player[]{new Player(1)});
+
+        Method rollDiceMethod = null;
+        try {
+            rollDiceMethod = game.getClass().getDeclaredMethod("rollDice", Die[].class);
+        } catch (NoSuchMethodException e) {
+            assertTrue(false, "rollDice method not found");
+        }
+        if (rollDiceMethod == null) {
+            throw new AssertionError("rollDice method should not be null");
+        }
+        rollDiceMethod.setAccessible(true);
+
+        int[] changeCounts = new int[5];
+        int testIterations = 1000;
+        for (int i = 0; i < testIterations; i++) {
+            Die[] originalDice = game.getDice();
+            int[] originalValues = new int[originalDice.length];
+            for (int j = 0; j < originalDice.length; j++) {
+                originalValues[j] = originalDice[j].getValue();
+            }
+
+            try {
+                rollDiceMethod.invoke(game, (Object) originalDice);
+            } catch (IllegalAccessException | InvocationTargetException e) {
+                assertTrue(false, "Failed to invoke rollDice method: " + e.getMessage());
+            }
+
+            Die[] newDice = game.getDice();
+            for (int j = 0; j < newDice.length; j++) {
+                if (newDice[j].getValue() != originalValues[j]) {
+                    changeCounts[j]++;
+                }
+            }
+        }
+
+        float minChangeRate = 0.7f;
+        for (int j = 0; j < changeCounts.length; j++) {
+            float changeRate = (float) changeCounts[j] / testIterations;
+            assertTrue(changeRate >= minChangeRate, "Die " + (j + 1) + " changed only " + changeRate * 100 + "% of rolls");
         }
     }
 
